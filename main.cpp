@@ -13,6 +13,19 @@ void build_borders(unsigned int frequency_table[256], unsigned int borders[257])
     }
 }
 
+void draw_interval(unsigned long long low, unsigned long long high) {
+    int first = (int)(low * 50 / (TOP_VALUE + 1));
+    int last = (int)(high * 50 / (TOP_VALUE + 1));
+
+    cout << "  |";
+    for (int i = 0; i < 50; i++) {
+        if (i >= first && i <= last) cout << '#';
+        else cout << '.';
+    }
+    cout << "|\n";
+
+}
+
 // сужаем интервал под символ
 void reduce_interval(unsigned long long &low, unsigned long long &high, unsigned int borders[257], int symbol) {
     unsigned long long range = high - low + 1;
@@ -20,6 +33,12 @@ void reduce_interval(unsigned long long &low, unsigned long long &high, unsigned
 
     high = low + range * borders[symbol + 1] / total - 1;
     low  = low + range * borders[symbol] / total;
+
+    cout << "\nSymbol '" << (char)symbol << "', " << borders[symbol]
+         << " - " << borders[symbol + 1] << " from " << total << "\n";
+    cout << "  before: low = " << low << ", high = " << high << "\n";
+
+    draw_interval(low, high);
 }
 
 bool encode_file(char* input_name, char* output_name) {
