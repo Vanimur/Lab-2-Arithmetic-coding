@@ -2,6 +2,14 @@
 #include <cstring>
 using namespace std;
 
+// разделение отрезков по частотноти
+void build_borders(unsigned int frequency_table[256], unsigned int borders[257]) {
+    borders[0] = 0;
+    for (int i = 0; i < 256; i++){
+        borders[i + 1] = borders[i] + frequency_table[i];
+    }
+}
+
 bool encode_file(char* input_name, char* output_name) {
     FILE* input_file = fopen(input_name, "rb");
     if (input_file == NULL) {
@@ -18,14 +26,13 @@ bool encode_file(char* input_name, char* output_name) {
     for (int i = 0; i < 256; i++) frequency_table[i] = 0;
 
     while ((cur_byte = fgetc(input_file)) != EOF) {
-        if (size == MAX_SIZE) {
-            cout << "File is too big\n";
-            fclose(input_file);
-            return false;
-        }
         frequency_table[cur_byte]++;
         size++;
     }
+
+    unsigned int borders[257];
+    build_borders(frequency_table, borders);
+
 
     return true;
 
@@ -63,7 +70,6 @@ int main()
         }
         strcpy(output_name, "decoded_");
         strcat(output_name, base_name);
-        decode_file(input_name, output_name);
     } else cout << "Error work type" << "\n";
     return 0;
 }
