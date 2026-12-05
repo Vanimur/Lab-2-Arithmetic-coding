@@ -78,6 +78,8 @@ bool encode_file(char* input_name, char* output_name) {
         reduce_interval(low, high, borders, cur_byte);
     }
 
+    double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
+
     return true;
 
 }
