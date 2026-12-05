@@ -41,6 +41,18 @@ void reduce_interval(unsigned long long &low, unsigned long long &high, unsigned
     draw_interval(low, high);
 }
 
+
+void write_bit(FILE* file, unsigned char &bit_buffer, int &count_bits, int bit) {
+    bit_buffer = (bit_buffer << 1) | bit;
+    count_bits++;
+
+    if (count_bits == 8) {
+        fputc(bit_buffer, file);
+        bit_buffer = 0;
+        count_bits = 0;
+    }
+}
+
 bool encode_file(char* input_name, char* output_name) {
     FILE* input_file = fopen(input_name, "rb");
     if (input_file == NULL) {
