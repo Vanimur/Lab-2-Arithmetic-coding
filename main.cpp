@@ -2,6 +2,25 @@
 #include <cstring>
 using namespace std;
 
+bool encode_file(char* input_name, char* output_name) {
+    FILE* input_file = fopen(input_name, "rb");
+    if (input_file == NULL) {
+        cout << "Can not open file " << input_name << "\n";
+        return false;
+    }
+
+    clock_t start = clock();
+
+    unsigned int size = 0;
+    int cur_byte;
+
+    unsigned int frequency_table[256];
+    for (int i = 0; i < 256; i++) frequency_table[i] = 0;
+
+    return true;
+
+}
+
 int main()
 {
     cout << "Enter mode work: \n";
@@ -23,7 +42,7 @@ int main()
     if (mode == 1) {
         strcpy(output_name, input_name);
         strcat(output_name, ".arith");
-        encodeFile(input_name, output_name);
+        encode_file(input_name, output_name);
     }
     else if (mode == 2) {
         char base_name[256];
