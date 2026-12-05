@@ -17,6 +17,16 @@ bool encode_file(char* input_name, char* output_name) {
     unsigned int frequency_table[256];
     for (int i = 0; i < 256; i++) frequency_table[i] = 0;
 
+    while ((cur_byte = fgetc(input_file)) != EOF) {
+        if (size == MAX_SIZE) {
+            cout << "File is too big\n";
+            fclose(input_file);
+            return false;
+        }
+        frequency_table[cur_byte]++;
+        size++;
+    }
+
     return true;
 
 }
