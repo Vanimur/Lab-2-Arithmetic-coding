@@ -33,6 +33,32 @@ bool encode_file(char* input_name, char* output_name) {
     unsigned int borders[257];
     build_borders(frequency_table, borders);
 
+    FILE* output_file = fopen(output_name, "wb");
+    if (output_file == NULL) {
+        cout << "Can not create file " << output_name << "\n";
+        fclose(input_file);
+        return false;
+    }
+
+    unsigned int unique_count = 0;
+    for (int i = 0; i < 256; i++) {
+        if (frequency_table[i] > 0) unique_count++;
+    }
+
+    // заголовок файла: размер исходного, кол-во уникальных байтов, таблица частотности
+    fwrite(&size, sizeof(unsigned int), 1, output_file);
+    fwrite(&unique_count, sizeof(unsigned int), 1, output_file);
+    for (int i = 0; i < 256; i++) {
+        if (frequency_table[i] > 0) {
+            unsigned char symbol = (unsigned char)i;
+            fwrite(&symbol, 1, 1, output_file);
+            fwrite(&frequency_table[i], sizeof(unsigned int), 1, output_file);
+        }
+    }
+
+    // возврат коретки в читающем файле
+    rewind(input_file);
+
 
     return true;
 
