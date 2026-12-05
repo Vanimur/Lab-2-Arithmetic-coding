@@ -107,10 +107,29 @@ bool encode_file(char* input_name, char* output_name) {
 
     unsigned long long low = 0;
     unsigned long long high = TOP_VALUE;
+    unsigned char bit_buffer = 0;
+    int count_bits = 0;
 
     while ((cur_byte = fgetc(input_file)) != EOF) {
         reduce_interval(low, high, borders, cur_byte);
+
+        // нормализация
+        while (true) {
+            if (high < HALF) {
+                write_bit(output_file, bit_buffer, count_bits, 0);
+            } else if (low >= HALF) {
+                write_bit(output_file, bit_buffer, count_bits, 1);
+                low -= HALF;
+                high -= HALF;
+            } else break;
+
+            low = low * 2;
+            high = high * 2;
+        }
+
     }
+
+    while (count_bits != 0) write_bit(output_file, bit_buffer, count_bits, 0);
 
     long compressed_size = ftell(output_file);
 
