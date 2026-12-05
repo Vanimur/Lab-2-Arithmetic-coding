@@ -78,7 +78,13 @@ bool encode_file(char* input_name, char* output_name) {
         reduce_interval(low, high, borders, cur_byte);
     }
 
+    long compressed_size = ftell(output_file);
+
     double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
+
+    cout << "Success! Created file: " << output_name << "\n";
+    cout << "Original file size: " << size << " byte\n";
+    cout << "Compressed file size: " << compressed_size << " byte\n";
 
     return true;
 
