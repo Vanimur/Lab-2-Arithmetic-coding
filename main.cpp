@@ -109,6 +109,7 @@ bool encode_file(char* input_name, char* output_name) {
     unsigned long long high = TOP_VALUE;
     unsigned char bit_buffer = 0;
     int count_bits = 0;
+    unsigned int bits_to_follow = 0;
 
     while ((cur_byte = fgetc(input_file)) != EOF) {
         reduce_interval(low, high, borders, cur_byte);
@@ -117,14 +118,24 @@ bool encode_file(char* input_name, char* output_name) {
         while (true) {
             if (high < HALF) {
                 write_bit(output_file, bit_buffer, count_bits, 0);
+                while (bits_to_follow > 0) {
+                    write_bit(output_file, bit_buffer, count_bits, 0);
+                    bits_to_follow--;
+                }
             } else if (low >= HALF) {
                 write_bit(output_file, bit_buffer, count_bits, 1);
+                while (bits_to_follow > 0) {
+                    write_bit(output_file, bit_buffer, count_bits, 1);
+                    bits_to_follow--;
+                }
                 low -= HALF;
                 high -= HALF;
+            } else if (low >= FIRST_QTR && high < THIRD_QTR) {
+                bits_to_follow++;           // бит пока неизвестен
             } else break;
 
             low = low * 2;
-            high = high * 2;
+            high = high * 2 + 1;
         }
 
     }
