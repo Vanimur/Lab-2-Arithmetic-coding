@@ -56,6 +56,16 @@ void write_bit(FILE* file, unsigned char &bit_buffer, int &count_bits, int bit) 
     }
 }
 
+// запись бита и всех отложенных битов
+void bits_plus_follow(FILE* file, unsigned char &bit_buffer, int &count_bits,
+                      int bit, unsigned int &bits_to_follow) {
+    write_bit(file, bit_buffer, count_bits, bit);
+    while (bits_to_follow > 0) {
+        write_bit(file, bit_buffer, count_bits, bit);
+        bits_to_follow--;
+    }
+}
+
 bool encode_file(char* input_name, char* output_name) {
     FILE* input_file = fopen(input_name, "rb");
     if (input_file == NULL) {
@@ -117,21 +127,15 @@ bool encode_file(char* input_name, char* output_name) {
         // нормализация
         while (true) {
             if (high < HALF) {
-                write_bit(output_file, bit_buffer, count_bits, 0);
-                while (bits_to_follow > 0) {
-                    write_bit(output_file, bit_buffer, count_bits, 0);
-                    bits_to_follow--;
-                }
+                bits_plus_follow(output_file, bit_buffer, count_bits, 0, bits_to_follow);
             } else if (low >= HALF) {
-                write_bit(output_file, bit_buffer, count_bits, 1);
-                while (bits_to_follow > 0) {
-                    write_bit(output_file, bit_buffer, count_bits, 1);
-                    bits_to_follow--;
-                }
+                bits_plus_follow(output_file, bit_buffer, count_bits, 1, bits_to_follow);
                 low -= HALF;
                 high -= HALF;
             } else if (low >= FIRST_QTR && high < THIRD_QTR) {
                 bits_to_follow++;           // бит пока неизвестен
+                low -= FIRST_QTR;
+                high -= FIRST_QTR;
             } else break;
 
             low = low * 2;
