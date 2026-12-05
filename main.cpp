@@ -4,6 +4,9 @@
 using namespace std;
 
 const unsigned long long TOP_VALUE = UINT32_MAX;
+const unsigned long long FIRST_QTR = (TOP_VALUE + 1) / 4;  // четверть
+const unsigned long long HALF = FIRST_QTR * 2;        // половина
+const unsigned long long THIRD_QTR = FIRST_QTR * 3;        // три четверти
 
 // разделение отрезков по частотноти
 void build_borders(unsigned int frequency_table[256], unsigned int borders[257]) {
