@@ -1,6 +1,9 @@
 #include <iostream>
 #include <cstring>
+#include <cstdint>
 using namespace std;
+
+const unsigned long long TOP_VALUE = UINT32_MAX;
 
 // разделение отрезков по частотноти
 void build_borders(unsigned int frequency_table[256], unsigned int borders[257]) {
@@ -8,6 +11,15 @@ void build_borders(unsigned int frequency_table[256], unsigned int borders[257])
     for (int i = 0; i < 256; i++){
         borders[i + 1] = borders[i] + frequency_table[i];
     }
+}
+
+// сужаем интервал под символ
+void reduce_interval(unsigned long long &low, unsigned long long &high, unsigned int borders[257], int symbol) {
+    unsigned long long range = high - low + 1;
+    unsigned long long total = borders[256];
+
+    high = low + range * borders[symbol + 1] / total - 1;
+    low  = low + range * borders[symbol] / total;
 }
 
 bool encode_file(char* input_name, char* output_name) {
@@ -59,6 +71,12 @@ bool encode_file(char* input_name, char* output_name) {
     // возврат коретки в читающем файле
     rewind(input_file);
 
+    unsigned long long low = 0;
+    unsigned long long high = TOP_VALUE;
+
+    while ((cur_byte = fgetc(input_file)) != EOF) {
+        reduce_interval(low, high, borders, cur_byte);
+    }
 
     return true;
 
