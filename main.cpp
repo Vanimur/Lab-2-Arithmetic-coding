@@ -187,6 +187,8 @@ bool decode_file(const char* input_name, const char* output_name) {
         return false;
     }
 
+    clock_t start = clock();
+
     unsigned int size = 0;
     unsigned int unique_count = 0;
 
@@ -274,7 +276,10 @@ bool decode_file(const char* input_name, const char* output_name) {
     fclose(input_file);
     fclose(output_file);
 
+    double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
+
     cout << "Success! Created file: " << output_name << "\n";
+    cout << "Time: " << seconds << " sec\n";
     return true;
 }
 
@@ -305,8 +310,8 @@ int main()
         char base_name[256];
         strcpy(base_name, input_name);
         int length = strlen(base_name);
-        if (length > 5 && strcmp(base_name + length - 5, ".arith") == 0) {
-            base_name[length - 5] = '\0';
+        if (length > 6 && strcmp(base_name + length - 6, ".arith") == 0) {
+            base_name[length - 6] = '\0';
         }
         strcpy(output_name, "decoded_");
         strcat(output_name, base_name);
