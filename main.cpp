@@ -44,7 +44,7 @@ void reduce_interval(unsigned long long &low, unsigned long long &high, unsigned
     draw_interval(low, high);
 }
 
-
+// упаковщик битов в записываемые байты
 void write_bit(FILE* file, unsigned char &bit_buffer, int &count_bits, int bit) {
     bit_buffer = (bit_buffer << 1) | bit;
     count_bits++;
@@ -68,8 +68,7 @@ int read_bit(FILE* file, unsigned char &bit_buffer, int &count_bits) {
 }
 
 // запись бита и всех отложенных битов
-void bits_plus_follow(FILE* file, unsigned char &bit_buffer, int &count_bits,
-                      int bit, unsigned int &bits_to_follow) {
+void bits_plus_follow(FILE* file, unsigned char &bit_buffer, int &count_bits, int bit, unsigned int &bits_to_follow) {
     write_bit(file, bit_buffer, count_bits, bit);
     while (bits_to_follow > 0) {
         write_bit(file, bit_buffer, count_bits, !bit);
@@ -137,26 +136,26 @@ bool encode_file(char* input_name, char* output_name) {
 
         // нормализация
         while (true) {
-            if (high < HALF) {
+            if (high < HALF) { // интервал слева от половины
                 bits_plus_follow(output_file, bit_buffer, count_bits, 0, bits_to_follow);
-            } else if (low >= HALF) {
+            } else if (low >= HALF) { // интервал справа от половины
                 bits_plus_follow(output_file, bit_buffer, count_bits, 1, bits_to_follow);
                 low -= HALF;
                 high -= HALF;
-            } else if (low >= FIRST_QTR && high < THIRD_QTR) {
+            } else if (low >= FIRST_QTR && high < THIRD_QTR) { // интервал содержит половинку
                 bits_to_follow++;           // бит пока неизвестен
                 low -= FIRST_QTR;
                 high -= FIRST_QTR;
             } else break;
 
-            low = low * 2;
+            low = low * 2; // сдвиг битов рабочего окна
             high = high * 2 + 1;
         }
 
     }
 
     if (size > 0) {
-        // два последних бита
+        // два последних бита, для уточнения какого-то числа из последнего интервала
         bits_to_follow++;
         if (low < FIRST_QTR) bits_plus_follow(output_file, bit_buffer, count_bits, 0, bits_to_follow);
         else bits_plus_follow(output_file, bit_buffer, count_bits, 1, bits_to_follow);
@@ -234,6 +233,42 @@ bool decode_file(const char* input_name, const char* output_name) {
     unsigned long long value = 0;
     for (int i = 0; i < 32; i++) value = value * 2 + read_bit(input_file, bit_buffer, count_bits);
 
+    for (unsigned int i = 0; i < size; i++) {
+        unsigned long long range = high - low + 1;
+        unsigned long long freq = ((value - low + 1) * borders[256] - 1) / range;
+
+        // поиск символа, в отрезок которого попали
+        int symbol = 0;
+        while (borders[symbol + 1] <= freq) symbol++;
+
+        fputc(symbol, output_file);
+        reduce_interval(low, high, borders, symbol);
+
+        // та же нормализация, что и при кодировании
+        while (true) {
+            if (high < HALF) {
+                // ничего не вычитаем
+            } else if (low >= HALF) {
+                low -= HALF;
+                high -= HALF;
+                value -= HALF;
+            } else if (low >= FIRST_QTR && high < THIRD_QTR) {
+                low -= FIRST_QTR;
+                high -= FIRST_QTR;
+                value -= FIRST_QTR;
+            } else break;
+
+            low = low * 2;
+            high = high * 2 + 1;
+            value = value * 2 + read_bit(input_file, bit_buffer, count_bits);
+        }
+    }
+
+    fclose(input_file);
+    fclose(output_file);
+
+    cout << "Success! Created file: " << output_name << "\n";
+    return true;
 }
 
 int main()
