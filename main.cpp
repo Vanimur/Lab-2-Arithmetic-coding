@@ -204,6 +204,7 @@ bool decode_file(const char* input_name, const char* output_name) {
     unsigned int frequency_table[256];
     for (int i = 0; i < 256; i++) frequency_table[i] = 0;
 
+    unsigned long long sum = 0;
     for (unsigned int i = 0; i < unique_count; i++) {
         unsigned char symbol;
         unsigned int frequency;
@@ -213,7 +214,21 @@ bool decode_file(const char* input_name, const char* output_name) {
             fclose(input_file);
             return false;
         }
+
+        // нулевая частота или повтор символа в таблице
+        if (frequency == 0 || frequency_table[symbol] != 0) {
+            cout << "File povrezhden: wrong frequency table" << "\n";
+            fclose(input_file);
+            return false;
+        }
         frequency_table[symbol] = frequency;
+        sum += frequency;
+    }
+
+    if (sum != size) {
+        cout << "File povrezhden: wrong frequency table" << "\n";
+        fclose(input_file);
+        return false;
     }
 
     unsigned int borders[257];
