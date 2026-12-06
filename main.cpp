@@ -144,11 +144,15 @@ bool encode_file(char* input_name, char* output_name) {
 
     }
 
-    if (low < HALF) bits_plus_follow(output_file, bit_buffer, count_bits, 0, bits_to_follow);
-    else bits_plus_follow(output_file, bit_buffer, count_bits, 1, bits_to_follow);
+    if (size > 0) {
+        // два последних бита
+        bits_to_follow++;
+        if (low < FIRST_QTR) bits_plus_follow(output_file, bit_buffer, count_bits, 0, bits_to_follow);
+        else bits_plus_follow(output_file, bit_buffer, count_bits, 1, bits_to_follow);
 
-    // добиваем последний байт нулями
-    while (count_bits != 0) write_bit(output_file, bit_buffer, count_bits, 0);
+        // добиваем последний байт нулями
+        while (count_bits != 0) write_bit(output_file, bit_buffer, count_bits, 0);
+    }
 
     long compressed_size = ftell(output_file);
 
