@@ -56,6 +56,17 @@ void write_bit(FILE* file, unsigned char &bit_buffer, int &count_bits, int bit) 
     }
 }
 
+int read_bit(FILE* file, unsigned char &bit_buffer, int &count_bits) {
+    if (count_bits == 0) {
+        int cur_byte = fgetc(file);
+        if (cur_byte == EOF) return 0;      // после конца файла идут нули
+        bit_buffer = (unsigned char)cur_byte;
+        count_bits = 8;
+    }
+    count_bits--;
+    return (bit_buffer >> count_bits) & 1;
+}
+
 // запись бита и всех отложенных битов
 void bits_plus_follow(FILE* file, unsigned char &bit_buffer, int &count_bits,
                       int bit, unsigned int &bits_to_follow) {
@@ -203,6 +214,25 @@ bool decode_file(const char* input_name, const char* output_name) {
         }
         frequency_table[symbol] = frequency;
     }
+
+    unsigned int borders[257];
+    build_borders(frequency_table, borders);
+
+    FILE* output_file = fopen(output_name, "wb");
+    if (output_file == NULL) {
+        cout << "Can not create file " << output_name << "\n";
+        fclose(input_file);
+        return false;
+    }
+
+    unsigned long long low = 0;
+    unsigned long long high = TOP_VALUE;
+    unsigned char bit_buffer = 0;
+    int count_bits = 0;
+
+    // первые 32 бита кода
+    unsigned long long value = 0;
+    for (int i = 0; i < 32; i++) value = value * 2 + read_bit(input_file, bit_buffer, count_bits);
 
 }
 
