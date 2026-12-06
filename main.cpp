@@ -158,11 +158,51 @@ bool encode_file(char* input_name, char* output_name) {
 
     double seconds = (double)(clock() - start) / CLOCKS_PER_SEC;
 
+    fclose(input_file);
+    fclose(output_file);
+
     cout << "Success! Created file: " << output_name << "\n";
     cout << "Original file size: " << size << " byte\n";
     cout << "Compressed file size: " << compressed_size << " byte\n";
+    cout << "Time: " << seconds << " sec\n";
 
     return true;
+
+}
+
+bool decode_file(const char* input_name, const char* output_name) {
+    FILE* input_file = fopen(input_name, "rb");
+    if (input_file == NULL) {
+        cout << "Can not open file" << input_name << "\n";
+        return false;
+    }
+
+    unsigned int size = 0;
+    unsigned int unique_count = 0;
+
+    // чтение заголовка: кол-во символов в исходном фалйе, длина таблицы частот, таблица частот
+    if (fread(&size, sizeof(unsigned int), 1, input_file) != 1 ||
+        fread(&unique_count, sizeof(unsigned int), 1, input_file) != 1 ||
+        unique_count > 256) {
+        cout << "FIle povrezhden" << "\n";
+        fclose(input_file);
+        return false;
+    }
+
+    unsigned int frequency_table[256];
+    for (int i = 0; i < 256; i++) frequency_table[i] = 0;
+
+    for (unsigned int i = 0; i < unique_count; i++) {
+        unsigned char symbol;
+        unsigned int frequency;
+        if (fread(&symbol, 1, 1, input_file) != 1 ||
+            fread(&frequency, sizeof(unsigned int), 1, input_file) != 1) {
+            cout << "File povrezhden: can not read frequency table" << "\n";
+            fclose(input_file);
+            return false;
+        }
+        frequency_table[symbol] = frequency;
+    }
 
 }
 
