@@ -148,8 +148,8 @@ bool encode_file(char* input_name, char* output_name) {
                 high -= FIRST_QTR;
             } else break;
 
-            low = low * 2; // сдвиг битов рабочего окна
-            high = high * 2 + 1;
+            low = (low << 1); // сдвиг битов рабочего окна
+            high = (high << 1) | 1;
         }
 
     }
@@ -229,11 +229,12 @@ bool decode_file(const char* input_name, const char* output_name) {
     unsigned char bit_buffer = 0;
     int count_bits = 0;
 
-    // первые 32 бита кода
+    // первые 32 бита кода (окно чтения)
     unsigned long long value = 0;
-    for (int i = 0; i < 32; i++) value = value * 2 + read_bit(input_file, bit_buffer, count_bits);
+    for (int i = 0; i < 32; i++) value = (value << 1) + read_bit(input_file, bit_buffer, count_bits);
 
     for (unsigned int i = 0; i < size; i++) {
+        // перевод точки в шкалу таблицы частот
         unsigned long long range = high - low + 1;
         unsigned long long freq = ((value - low + 1) * borders[256] - 1) / range;
 
@@ -242,6 +243,8 @@ bool decode_file(const char* input_name, const char* output_name) {
         while (borders[symbol + 1] <= freq) symbol++;
 
         fputc(symbol, output_file);
+
+        // сужаем рабочий интервал
         reduce_interval(low, high, borders, symbol);
 
         // та же нормализация, что и при кодировании
@@ -249,6 +252,7 @@ bool decode_file(const char* input_name, const char* output_name) {
             if (high < HALF) {
                 // ничего не вычитаем
             } else if (low >= HALF) {
+                // убирает обработанный старший разряд
                 low -= HALF;
                 high -= HALF;
                 value -= HALF;
@@ -258,9 +262,12 @@ bool decode_file(const char* input_name, const char* output_name) {
                 value -= FIRST_QTR;
             } else break;
 
-            low = low * 2;
-            high = high * 2 + 1;
-            value = value * 2 + read_bit(input_file, bit_buffer, count_bits);
+            // сдвигаем читающее окно на 1 бит влево
+            low = low << 1;
+            high = (high << 1) | 1;
+
+            // дочитываем освободившийся младший разряд
+            value = (value << 1) + read_bit(input_file, bit_buffer, count_bits);
         }
     }
 
@@ -303,6 +310,7 @@ int main()
         }
         strcpy(output_name, "decoded_");
         strcat(output_name, base_name);
+        decode_file(input_name, output_name);
     } else cout << "Error work type" << "\n";
     return 0;
 }
